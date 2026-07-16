@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="一个可交互的老虎机轮盘与横移选择战斗玩法原型"
+    />
+    <title>横移轮盘 | 战斗原型</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#game" aria-label="横移轮盘首页">
+          <span class="brand-mark" aria-hidden="true">S//S</span>
+          <span>
+            <strong>横移轮盘</strong>
+            <small>STRAFE SLOT</small>
+          </span>
+        </a>
+
+        <div class="mission-strip" aria-label="任务进度">
+          <span>战区 <strong id="zoneLabel">01</strong></span>
+          <span>回合 <strong id="roundLabel">01</strong></span>
+          <span>威胁 <strong id="threatLabel">常规</strong></span>
+        </div>
+
+        <button class="text-button" id="resetButton" type="button">重置战局</button>
+      </header>
+
+      <main class="game-layout" id="game">
+        <aside class="side-panel stats-panel" aria-label="战车状态">
+          <div class="panel-heading">
+            <p>战车状态</p>
+            <span id="statusCode">待命</span>
+          </div>
+
+          <section class="score-block" aria-label="当前得分">
+            <span>战斗积分</span>
+            <strong id="scoreValue">000000</strong>
+            <small>最高记录 <span id="highScoreValue">000000</span></small>
+          </section>
+
+          <div class="stats-list">
+            <div class="stat-row">
+              <span class="stat-code">ATK</span>
+              <span class="stat-name">攻击</span>
+              <strong id="attackValue">1</strong>
+            </div>
+            <div class="stat-row">
+              <span class="stat-code">VOL</span>
+              <span class="stat-name">弹幕</span>
+              <strong id="shotsValue">1</strong>
+            </div>
+            <div class="stat-row">
+              <span class="stat-code">DRV</span>
+              <span class="stat-name">战车</span>
+              <strong id="chariotValue">未解锁</strong>
+            </div>
+          </div>
+
+          <section class="charge-block" aria-label="战车充能">
+            <div>
+              <span>特殊能力充能</span>
+              <strong id="chargeText">0 / 6</strong>
+            </div>
+            <div class="charge-cells" id="chargeCells" aria-hidden="true"></div>
+          </section>
+
+          <section class="combat-log" aria-label="战斗记录">
+            <h2>战斗记录</h2>
+            <ol id="combatLog" aria-live="polite"></ol>
+          </section>
+        </aside>
+
+        <section class="arena" aria-label="战斗区域">
+          <div class="arena-grid" aria-hidden="true"></div>
+
+          <div class="enemy-zone">
+            <div class="enemy-meta">
+              <div>
+                <span id="enemyTag">拦截单位</span>
+                <strong id="enemyName">拾荒者 MK-I</strong>
+              </div>
+              <div class="weakness">
+                弱点
+                <strong id="weaknessLabel">火力</strong>
+              </div>
+            </div>
+
+            <div class="health-row">
+              <div class="health-track" aria-label="敌人生命值">
+                <span id="healthFill"></span>
+              </div>
+              <strong id="healthText">36 / 36</strong>
+            </div>
+
+            <div class="enemy-wrap" id="enemyWrap" aria-hidden="true">
+              <div class="enemy-unit">
+                <span class="enemy-core"></span>
+                <span class="enemy-wing enemy-wing-left"></span>
+                <span class="enemy-wing enemy-wing-right"></span>
+                <span class="enemy-leg enemy-leg-left"></span>
+                <span class="enemy-leg enemy-leg-right"></span>
+              </div>
+              <span class="damage-number" id="damageNumber"></span>
+            </div>
+          </div>
+
+          <div class="projectile-layer" id="projectileLayer" aria-hidden="true"></div>
+
+          <div class="machine" aria-label="能力轮盘">
+            <div class="machine-topline">
+              <span>模块运输带</span>
+              <strong id="phaseLabel">正在接入</strong>
+            </div>
+
+            <div class="belt-shell" id="beltShell">
+              <div class="belt-edge belt-edge-left" aria-hidden="true"></div>
+              <div class="belt" id="moduleBelt" aria-live="polite"></div>
+              <div class="belt-edge belt-edge-right" aria-hidden="true"></div>
+            </div>
+
+            <div class="selection-rail" aria-hidden="true">
+              <span class="rail-line"></span>
+              <span class="rail-label">装载 3 格</span>
+            </div>
+
+            <div class="machine-controls">
+              <button class="control-button move-button" id="leftButton" type="button" aria-label="向左移动选择框">
+                <span aria-hidden="true">←</span>
+                左移
+              </button>
+              <button class="control-button spin-button" id="spinButton" type="button">
+                <span class="button-kicker">启动轮盘</span>
+                <strong>SPIN</strong>
+              </button>
+              <button class="control-button move-button" id="rightButton" type="button" aria-label="向右移动选择框">
+                右移
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="player-zone">
+            <div class="player-unit" id="playerUnit" aria-hidden="true">
+              <span class="turret-barrel"></span>
+              <span class="turret-head"></span>
+              <span class="tank-body"></span>
+              <span class="tank-track tank-track-left"></span>
+              <span class="tank-track tank-track-right"></span>
+            </div>
+            <p id="instructionText" aria-live="polite">轮盘接入中，请稍候</p>
+          </div>
+        </section>
+
+        <aside class="side-panel decision-panel" aria-label="组合预览">
+          <div class="panel-heading">
+            <p>战术预测</p>
+            <span>实时</span>
+          </div>
+
+          <section class="combo-summary">
+            <span class="combo-multiplier" id="comboMultiplier">x1</span>
+            <div>
+              <p id="comboType">等待轮盘</p>
+              <strong id="comboName">模块未装载</strong>
+            </div>
+          </section>
+
+          <p class="combo-description" id="comboDescription">
+            每轮从 5 个随机模块中选择连续 3 个，构筑本局成长路线。
+          </p>
+
+          <section class="reward-preview" aria-label="结算预览">
+            <h2>本轮收益</h2>
+            <div class="reward-grid">
+              <div>
+                <span>攻击</span>
+                <strong id="rewardAttack">+0</strong>
+              </div>
+              <div>
+                <span>弹幕</span>
+                <strong id="rewardShots">+0</strong>
+              </div>
+              <div>
+                <span>充能</span>
+                <strong id="rewardCharge">+0</strong>
+              </div>
+            </div>
+            <div class="damage-estimate">
+              <span>预计伤害</span>
+              <strong id="damageEstimate">0</strong>
+            </div>
+          </section>
+
+          <section class="window-options" aria-label="可选组合">
+            <h2>可选窗口</h2>
+            <div id="windowOptions"></div>
+          </section>
+
+          <div class="key-help" aria-label="键盘操作提示">
+            <span><kbd>A</kbd><kbd>D</kbd> 横移</span>
+            <span><kbd>空格</kbd> 开火</span>
+            <span><kbd>R</kbd> 转动</span>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="game.js"></script>
+  </body>
+</html>
